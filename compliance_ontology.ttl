@@ -19,7 +19,7 @@
     rdfs:label "Compliance Overlay Ontology" ;
     rdfs:comment "A standard vocabulary for describing compliance assessments, findings, and verdicts independent of the tool used." ;
     owl:imports <https://ontology.unifiedcyberontology.org/uco/core/1.3.0> ;
-    owl:versionInfo "0.3.0-beta" .
+    owl:versionInfo "0.4.0-beta" .
 
 # ----------------------------------------------------------------
 # CLASSES
@@ -49,6 +49,23 @@ co:Control a owl:Class ;
     rdfs:subClassOf uco-core:UcoObject ;
     rdfs:label "Control" ;
     rdfs:comment "Represents the standard requirement (Gemara 'Control' / Layer 2 / OSCAL Control)." .
+
+# --- NEW: Workflow & Management Classes ---
+
+co:Remediation a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    rdfs:label "Remediation" ;
+    rdfs:comment "An action taken to fix a finding (e.g., 'Applied Patch', 'Config Change')." .
+
+co:Exception a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    rdfs:label "Exception / Waiver" ;
+    rdfs:comment "A formal record accepting the risk of a non-compliance for a specific period." .
+
+co:AuditReview a owl:Class ;
+    rdfs:subClassOf uco-core:Assertion ;
+    rdfs:label "Audit Review" ;
+    rdfs:comment "A human auditor's review of an automated assessment record." .
 
 # ----------------------------------------------------------------
 # PROPERTIES
@@ -90,6 +107,38 @@ co:assessedBy a owl:ObjectProperty ;
     rdfs:range uco-core:Identity ;
     rdfs:comment "The tool, person, or agent that performed the assessment (e.g., 'PACT Engine v1.0')." .
 
+# --- NEW: Workflow & Context Properties ---
+
+co:hasRemediation a owl:ObjectProperty ;
+    rdfs:label "Has Remediation" ;
+    rdfs:domain co:Finding ;
+    rdfs:range co:Remediation ;
+    rdfs:comment "Links a Finding to the action taken to fix it." .
+
+co:hasException a owl:ObjectProperty ;
+    rdfs:label "Has Exception" ;
+    rdfs:domain co:Finding ;
+    rdfs:range co:Exception ;
+    rdfs:comment "Links a Finding to a waiver/exception that overrides the failure." .
+
+co:reviewStatus a owl:DatatypeProperty ;
+    rdfs:label "Review Status" ;
+    rdfs:domain co:AssessmentRecord ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The workflow status of the finding: 'OPEN', 'REVIEWED', 'CONFIRMED', 'DISMISSED', 'REMEDIATED'." .
+
+co:environment a owl:DatatypeProperty ;
+    rdfs:label "Environment" ;
+    rdfs:domain co:AssessmentRecord ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The deployment environment (e.g., 'PROD', 'STAGE', 'DEV', 'CORP')." .
+
+co:expirationDate a owl:DatatypeProperty ;
+    rdfs:label "Expiration Date" ;
+    rdfs:domain co:Exception ;
+    rdfs:range xsd:dateTime ;
+    rdfs:comment "The date when the exception/waiver expires." .
+
 # ----------------------------------------------------------------
 # SHACL SHAPES
 # ----------------------------------------------------------------
@@ -122,6 +171,14 @@ co:AssessmentRecordShape a sh:NodeShape ;
         sh:minCount 1 ;
         sh:class uco-core:UcoObject ;
         sh:message "An AssessmentRecord must evaluate a specific UCO Object (co:evaluates)." ;
+    ] ;
+
+    # Review Status Enumeration
+    sh:property [
+        sh:path co:reviewStatus ;
+        sh:maxCount 1 ;
+        sh:in ("OPEN" "REVIEWED" "CONFIRMED" "DISMISSED" "REMEDIATED") ;
+        sh:message "Review Status must be one of: OPEN, REVIEWED, CONFIRMED, DISMISSED, REMEDIATED." ;
     ] .
 
 # 2. Finding Validation
@@ -143,4 +200,19 @@ co:PolicyShape a sh:NodeShape ;
         sh:minCount 1 ;
         sh:datatype xsd:string ;
         sh:message "A Policy must have a human-readable label." ;
+    ] .
+
+# 4. Exception Validation
+co:ExceptionShape a sh:NodeShape ;
+    sh:targetClass co:Exception ;
+    sh:property [
+        sh:path co:expirationDate ;
+        sh:minCount 1 ;
+        sh:datatype xsd:dateTime ;
+        sh:message "An Exception must have an expiration date." ;
+    ] ;
+    sh:property [
+        sh:path rdfs:comment ;
+        sh:minCount 1 ;
+        sh:message "An Exception must have a justification/comment." ;
     ] .
