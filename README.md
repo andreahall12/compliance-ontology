@@ -1,55 +1,35 @@
-@prefix co: <http://w3id.org/compliance-ontology#> .
-@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
-@prefix uco-obs: <https://ontology.unifiedcyberontology.org/uco/observable/> .
-@prefix owl: <http://www.w3.org/2002/07/owl#> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+# Compliance Ontology (CO)
 
-# ----------------------------------------------------------------
-# COMPLIANCE ONTOLOGY (CO)
-# A generic semantic standard for linking Technical Evidence (UCO) 
-# to Governance Policy (OSCAL/NIST).
-# ----------------------------------------------------------------
+A semantic standard for linking Technical Evidence (UCO), Governance Policy (OSCAL), and Process Models (Gemara).
 
-<http://w3id.org/compliance-ontology> a owl:Ontology ;
-    rdfs:label "Compliance Overlay Ontology" ;
-    rdfs:comment "A standard vocabulary for describing compliance assessments, findings, and verdicts independent of the tool used." .
+This ontology serves as the "glue" layer (Gemara Layer 4: Evaluation) that connects:
+1.  **What you have** (UCO Evidence like files, processes)
+2.  **What you must do** (OSCAL/NIST Controls)
+3.  **How you check it** (Gemara Policies)
 
-# --- CLASSES ---
+## Core Concepts
 
-co:AssessmentRecord a owl:Class ;
-    rdfs:subClassOf uco-core:Assertion ;
-    rdfs:label "Assessment Record" ;
-    rdfs:comment "An immutable record representing a single check of a technical asset against a specific control." .
+- **`co:AssessmentRecord`**: An immutable record of a compliance check.
+- **`co:evaluates`**: Links to the technical evidence (UCO Object).
+- **`co:satisfiesControl`**: Links to the governance control (OSCAL Control).
+- **`co:derivedFromPolicy`**: Links to the organizational policy (Gemara Policy).
+- **`co:hasVerdict`**: The result (`PASS`, `FAIL`, `ERROR`, `MANUAL`).
 
-co:Finding a owl:Class ;
-    rdfs:subClassOf co:AssessmentRecord ;
-    rdfs:label "Finding" ;
-    rdfs:comment "An Assessment Record where the result was non-compliant (FAIL)." .
+## Integration
 
-# --- PROPERTIES ---
+### Unified Cyber Ontology (UCO)
+We import `uco-core` and `uco-observable` to describe the technical assets being assessed.
 
-co:evaluates a owl:ObjectProperty ;
-    rdfs:label "Evaluates Evidence" ;
-    rdfs:domain co:AssessmentRecord ;
-    rdfs:range uco-core:UcoObject ;
-    rdfs:comment "Links the Assessment to the specific UCO Evidence (File, Process, Network Connection) that was checked." .
+### Gemara
+We align with the Gemara "Evaluation" layer. `co:AssessmentActivity` represents the execution, and `co:Policy` represents the logic from Gemara Layer 3.
 
-co:implementsControl a owl:DatatypeProperty ;
-    rdfs:label "Implements Control" ;
-    rdfs:domain co:AssessmentRecord ;
-    rdfs:range xsd:string ;
-    rdfs:comment "The ID of the Governance Control being validated (e.g., 'NIST-800-53-AC-6' or an OSCAL UUID)." .
+### OSCAL
+We use `co:Control` to represent OSCAL controls. Use `co:satisfiesControl` to point to the specific Control URI (e.g., a NIST 800-53 control definition).
 
-co:hasVerdict a owl:DatatypeProperty ;
-    rdfs:label "Has Verdict" ;
-    rdfs:domain co:AssessmentRecord ;
-    rdfs:range xsd:string ;
-    rdfs:comment "The final determination of the assessment (e.g., 'PASS', 'FAIL', 'ERROR')." .
+## Usage Example
 
-co:assessedBy a owl:ObjectProperty ;
-    rdfs:label "Assessed By" ;
-    rdfs:domain co:AssessmentRecord ;
-    rdfs:range uco-core:Identity ;
-    rdfs:comment "The tool, person, or agent that performed the assessment (e.g., 'PACT Engine v1.0')." .
+See `example_assessment.ttl` for a complete example of a file permission check linking all three domains.
+
+## Validation
+
+The ontology includes SHACL shapes to ensure data validity (e.g., ensuring every assessment has a verdict).

@@ -1,0 +1,50 @@
+@prefix co: <http://w3id.org/compliance-ontology#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix uco-obs: <https://ontology.unifiedcyberontology.org/uco/observable/> .
+@prefix oscal: <http://csrc.nist.gov/ns/oscal/1.0/> .
+@prefix gemara: <https://gemara.openssf.org/ns/> .
+@prefix ex: <http://example.org/compliance/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# ----------------------------------------------------------------
+# EXAMPLE COMPLIANCE ASSESSMENT
+# Scenario: Checking if a sensitive file has correct permissions.
+# ----------------------------------------------------------------
+
+# 1. The Evidence (UCO)
+# A file found on the system
+ex:Evidence-File-001 a uco-obs:File ;
+    uco-core:id "file-uuid-1234" ;
+    uco-obs:fileName "passwd" ;
+    uco-obs:filePath "/etc/passwd" ;
+    rdfs:comment "The actual file observed on the system." .
+
+# 2. The Control (OSCAL / NIST)
+# The requirement stating permissions must be restricted
+ex:Control-AC-6 a co:Control ;
+    uco-core:id "nist-800-53-ac-6" ;
+    rdfs:label "Least Privilege" ;
+    rdfs:comment "The principle that users/processes should only have access necessary for their function." .
+
+# 3. The Policy (Gemara)
+# The specific organizational rule being applied
+ex:Policy-UnixPerms a co:Policy ;
+    uco-core:id "policy-unix-perms-v1" ;
+    rdfs:label "Unix File Permission Policy" ;
+    rdfs:comment "Organization policy requiring critical files to be 644 or 600." .
+
+# 4. The Assessment Record (Compliance Ontology)
+# The glue that binds them together
+ex:Assessment-001 a co:AssessmentRecord ;
+    co:evaluates ex:Evidence-File-001 ;         # Links to UCO Evidence
+    co:satisfiesControl ex:Control-AC-6 ;       # Links to Governance Control
+    co:derivedFromPolicy ex:Policy-UnixPerms ;  # Links to Gemara Policy
+    co:hasVerdict "PASS" ;                      # The Result
+    co:implementsControl "NIST-800-53-AC-6" ;   # String ID for easy lookup
+    co:assessedBy [
+        a uco-core:Identity ;
+        rdfs:label "Automated Compliance Tool v2.0" 
+    ] ;
+    rdfs:comment "Verified that /etc/passwd has correct permissions." .
+
