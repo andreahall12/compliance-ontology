@@ -194,7 +194,9 @@ co:FindingShape a sh:NodeShape ;
     sh:property [
         sh:path co:hasVerdict ;
         sh:hasValue "FAIL" ;
-        sh:message "A co:Finding must have a verdict of 'FAIL'." ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A co:Finding must have exactly one verdict of 'FAIL'." ;
     ] .
 
 # 3. Policy Validation
