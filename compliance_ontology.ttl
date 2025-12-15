@@ -19,7 +19,7 @@
     rdfs:label "Compliance Overlay Ontology" ;
     rdfs:comment "A standard vocabulary for describing compliance assessments, findings, and verdicts independent of the tool used." ;
     owl:imports <https://ontology.unifiedcyberontology.org/uco/core/1.3.0> ;
-    owl:versionInfo "0.2.0-alpha" .
+    owl:versionInfo "0.3.0-beta" .
 
 # ----------------------------------------------------------------
 # CLASSES
@@ -35,7 +35,7 @@ co:AssessmentRecord a owl:Class, sh:NodeShape ;
     rdfs:label "Assessment Record" ;
     rdfs:comment "An immutable record representing a single check of a technical asset against a specific control." .
 
-co:Finding a owl:Class ;
+co:Finding a owl:Class, sh:NodeShape ;
     rdfs:subClassOf co:AssessmentRecord ;
     rdfs:label "Finding" ;
     rdfs:comment "An Assessment Record where the result was non-compliant (FAIL)." .
@@ -94,8 +94,11 @@ co:assessedBy a owl:ObjectProperty ;
 # SHACL SHAPES
 # ----------------------------------------------------------------
 
+# 1. Assessment Record Validation
 co:AssessmentRecordShape a sh:NodeShape ;
     sh:targetClass co:AssessmentRecord ;
+    
+    # Must have exactly one verdict
     sh:property [
         sh:path co:hasVerdict ;
         sh:minCount 1 ;
@@ -104,8 +107,40 @@ co:AssessmentRecordShape a sh:NodeShape ;
         sh:in ("PASS" "FAIL" "ERROR" "MANUAL") ;
         sh:message "An AssessmentRecord must have exactly one verdict of type PASS, FAIL, ERROR, or MANUAL." ;
     ] ;
+    
+    # Must link to at least one Control
     sh:property [
         sh:path co:satisfiesControl ;
         sh:minCount 1 ;
-        sh:message "An AssessmentRecord must link to at least one Control." ;
+        sh:class co:Control ;
+        sh:message "An AssessmentRecord must link to at least one Control (co:Control)." ;
+    ] ;
+
+    # Must link to Evidence
+    sh:property [
+        sh:path co:evaluates ;
+        sh:minCount 1 ;
+        sh:class uco-core:UcoObject ;
+        sh:message "An AssessmentRecord must evaluate a specific UCO Object (co:evaluates)." ;
+    ] .
+
+# 2. Finding Validation
+# A Finding is a subclass of AssessmentRecord specifically for failures.
+co:FindingShape a sh:NodeShape ;
+    sh:targetClass co:Finding ;
+    sh:property [
+        sh:path co:hasVerdict ;
+        sh:hasValue "FAIL" ;
+        sh:message "A co:Finding must have a verdict of 'FAIL'." ;
+    ] .
+
+# 3. Policy Validation
+# Ensure Policies are well-formed
+co:PolicyShape a sh:NodeShape ;
+    sh:targetClass co:Policy ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "A Policy must have a human-readable label." ;
     ] .

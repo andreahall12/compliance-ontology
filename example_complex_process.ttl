@@ -1,0 +1,54 @@
+@prefix co: <http://w3id.org/compliance-ontology#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix uco-obs: <https://ontology.unifiedcyberontology.org/uco/observable/> .
+@prefix ex: <http://example.org/compliance/process/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# ----------------------------------------------------------------
+# COMPLEX EXAMPLE 2: Process User Assessment
+# Scenario: A web server process (nginx) is running as 'root'.
+# Policy: "Web Servers Must Run as Non-Privileged User" (Gemara Layer 3)
+# Control: NIST 800-53 AC-6 (Least Privilege)
+# Result: FAIL (Finding)
+# ----------------------------------------------------------------
+
+# 1. The Evidence: A running process
+ex:Evidence-Process-Nginx a uco-obs:Process ;
+    uco-core:id "process-uuid-9999" ;
+    uco-obs:pid 1054 ;
+    uco-obs:name "nginx" ;
+    uco-obs:commandLine "nginx -g daemon off;" ;
+    # Linking to the user account that owns the process
+    uco-obs:creatorUser [
+        a uco-obs:UserAccount ;
+        uco-obs:accountLogin "root" ;
+        uco-obs:userID "0" 
+    ] ;
+    rdfs:comment "Nginx process running as root user." .
+
+# 2. The Control: NIST AC-6
+ex:Control-AC-6 a co:Control ;
+    uco-core:id "nist-800-53-ac-6" ;
+    rdfs:label "Least Privilege" ;
+    rdfs:comment "The principle that users/processes should only have access necessary for their function." .
+
+# 3. The Policy: Web Server User Policy
+ex:Policy-WebServerUser a co:Policy ;
+    uco-core:id "policy-web-user-v1" ;
+    rdfs:label "Web Server User Policy" ;
+    rdfs:comment "Public facing web servers must run as 'www-data' or 'nobody', never 'root'." .
+
+# 4. The Finding (Failure)
+ex:Finding-Nginx-Root a co:Finding ;
+    co:evaluates ex:Evidence-Process-Nginx ;    # The process
+    co:satisfiesControl ex:Control-AC-6 ;       # The control
+    co:derivedFromPolicy ex:Policy-WebServerUser ; # The policy
+    co:hasVerdict "FAIL" ;
+    co:implementsControl "NIST-800-53-AC-6" ;
+    co:assessedBy [
+        a uco-core:Identity ;
+        rdfs:label "Container Security Guard v1.2"
+    ] ;
+    rdfs:comment "VIOLATION: Nginx process is running as root (uid 0). Must be non-privileged." .
+

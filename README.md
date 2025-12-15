@@ -10,6 +10,7 @@ This ontology serves as the "glue" layer (Gemara Layer 4: Evaluation) that conne
 ## Core Concepts
 
 - **`co:AssessmentRecord`**: An immutable record of a compliance check.
+- **`co:Finding`**: A subclass of AssessmentRecord specifically for failures.
 - **`co:evaluates`**: Links to the technical evidence (UCO Object).
 - **`co:satisfiesControl`**: Links to the governance control (OSCAL Control).
 - **`co:derivedFromPolicy`**: Links to the organizational policy (Gemara Policy).
@@ -26,10 +27,26 @@ We align with the Gemara "Evaluation" layer. `co:AssessmentActivity` represents 
 ### OSCAL
 We use `co:Control` to represent OSCAL controls. Use `co:satisfiesControl` to point to the specific Control URI (e.g., a NIST 800-53 control definition).
 
-## Usage Example
+## Usage Examples
 
-See `example_assessment.ttl` for a complete example of a file permission check linking all three domains.
+### 1. Basic File Permission Check
+See `example_assessment.ttl`: Verifies that `/etc/passwd` permissions are correct.
+
+### 2. Network Security (Telnet Detection)
+See `example_complex_network.ttl`:
+- **Scenario**: Detection of an active Telnet connection (port 23).
+- **Policy**: "Prohibit Insecure Protocols".
+- **Result**: `co:Finding` with verdict `FAIL`.
+
+### 3. Process Privilege Check (Root User)
+See `example_complex_process.ttl`:
+- **Scenario**: Nginx web server running as root.
+- **Policy**: "Web Servers Must Run as Non-Privileged User".
+- **Result**: `co:Finding` with verdict `FAIL`.
 
 ## Validation
 
-The ontology includes SHACL shapes to ensure data validity (e.g., ensuring every assessment has a verdict).
+The ontology includes strict SHACL shapes to ensure data integrity:
+- Every `AssessmentRecord` must have exactly one verdict.
+- Every `AssessmentRecord` must link to at least one Control and one piece of Evidence.
+- Every `co:Finding` must have a verdict of "FAIL".

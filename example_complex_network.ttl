@@ -1,0 +1,50 @@
+@prefix co: <http://w3id.org/compliance-ontology#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix uco-obs: <https://ontology.unifiedcyberontology.org/uco/observable/> .
+@prefix uco-types: <https://ontology.unifiedcyberontology.org/uco/types/> .
+@prefix ex: <http://example.org/compliance/network/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# ----------------------------------------------------------------
+# COMPLEX EXAMPLE 1: Network Assessment
+# Scenario: An automated tool detects an open Telnet port (23).
+# Policy: "No Insecure Protocols" (Gemara Layer 3)
+# Control: NIST 800-53 CM-7 (Least Functionality)
+# Result: FAIL (Finding)
+# ----------------------------------------------------------------
+
+# 1. The Evidence: A network connection object
+ex:Evidence-NetConn-23 a uco-obs:NetworkConnection ;
+    uco-core:id "net-conn-uuid-8888" ;
+    uco-obs:destinationPort 23 ;
+    uco-obs:protocol "TCP" ;
+    uco-obs:isActive true ;
+    rdfs:comment "Active TCP connection on port 23 (Telnet)." .
+
+# 2. The Control: NIST CM-7
+ex:Control-CM-7 a co:Control ;
+    uco-core:id "nist-800-53-cm-7" ;
+    rdfs:label "Least Functionality" ;
+    rdfs:comment "The organization configures the information system to provide only essential capabilities." .
+
+# 3. The Policy: Prohibit Insecure Protocols
+ex:Policy-NoTelnet a co:Policy ;
+    uco-core:id "policy-no-telnet-v2" ;
+    rdfs:label "Prohibit Insecure Protocols" ;
+    rdfs:comment "Telnet, FTP, and HTTP (without TLS) are strictly prohibited on external interfaces." .
+
+# 4. The Finding (Failure)
+# Note: We use 'co:Finding' because it failed.
+ex:Finding-Telnet-Open a co:Finding ;
+    co:evaluates ex:Evidence-NetConn-23 ;       # The technical evidence
+    co:satisfiesControl ex:Control-CM-7 ;       # The control it violated
+    co:derivedFromPolicy ex:Policy-NoTelnet ;   # The specific rule
+    co:hasVerdict "FAIL" ;                      # Required for co:Finding
+    co:implementsControl "NIST-800-53-CM-7" ;
+    co:assessedBy [
+        a uco-core:Identity ;
+        rdfs:label "NetScanner Pro v5.1"
+    ] ;
+    rdfs:comment "VIOLATION: Found active Telnet service on port 23." .
+
