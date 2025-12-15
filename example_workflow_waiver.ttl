@@ -48,9 +48,11 @@ ex:Audit-Review-001 a co:AuditReview ;
     uco-core:id "audit-review-q4-2024" ;
     rdfs:label "Q4 2024 Compliance Audit" ;
     rdfs:comment "Reviewed waiver. Confirmed VPN mitigation is in place." ;
-    co:evaluates ex:Finding-LegacyTelnet ;
+    
+    # FIXED: Used correct property co:reviewsAssessment instead of co:evaluates
+    co:reviewsAssessment ex:Finding-LegacyTelnet ;
+    
     uco-core:createdBy [
         a uco-core:Identity ;
         rdfs:label "External Auditor: Jane Doe"
     ] .
-
