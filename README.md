@@ -42,24 +42,26 @@ We use `co:Control` to represent OSCAL controls. Use `co:satisfiesControl` to po
 
 ## Usage Examples
 
+All examples can be found in the [`examples/`](examples/) directory.
+
 ### 1. Basic File Permission Check
-*File: `example_assessment.ttl`*
+*File: `examples/example_assessment.ttl`*
 Verifies that `/etc/passwd` permissions are correct against a standard policy.
 
 ### 2. Network Security (Telnet Detection)
-*File: `example_complex_network.ttl`*
+*File: `examples/example_complex_network.ttl`*
 - **Scenario**: Detection of an active Telnet connection (port 23).
 - **Policy**: "Prohibit Insecure Protocols".
 - **Result**: `co:Finding` with verdict `FAIL`.
 
 ### 3. Process Privilege Check (Root User)
-*File: `example_complex_process.ttl`*
+*File: `examples/example_complex_process.ttl`*
 - **Scenario**: Nginx web server running as root.
 - **Policy**: "Web Servers Must Run as Non-Privileged User".
 - **Result**: `co:Finding` with verdict `FAIL`.
 
 ### 4. Exception & Audit Workflow (Waiver)
-*File: `example_workflow_waiver.ttl`*
+*File: `examples/example_workflow_waiver.ttl`*
 - **Scenario**: A legacy system fails a check (Telnet open), but has an active **Waiver**.
 - **Result**: Finding verdict is `FAIL`, but `reviewStatus` is `DISMISSED` due to `co:hasException`.
 - **Audit**: An `AuditReview` object links to the finding, confirming the mitigation.
