@@ -1,0 +1,70 @@
+@prefix co: <http://w3id.org/compliance-ontology#> .
+@prefix co-bus: <http://w3id.org/compliance-ontology/business#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix ex: <http://example.org/business/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# ----------------------------------------------------------------
+# BUSINESS WORKFLOW EXAMPLE
+# Scenario: Planning FIPS 140-3 Certification for "Product X"
+# ----------------------------------------------------------------
+
+# 1. The Product
+ex:Product-X a co-bus:Product ;
+    uco-core:id "prod-x-v1.0" ;
+    rdfs:label "Product X v1.0" ;
+    rdfs:comment "The flagship enterprise platform." .
+
+# 2. The Goal: FIPS 140-3 Certification
+ex:Cert-FIPS-140-3 a co-bus:Certification ;
+    uco-core:id "cert-fips-140-3-2025" ;
+    rdfs:label "FIPS 140-3 Validation" ;
+    co-bus:certifiesProduct ex:Product-X ;
+    co-bus:validityPeriod "2025-2030" .
+
+# 3. The Consolidated Program
+ex:Program-FedRAMP-Readiness a co-bus:ComplianceProgram ;
+    uco-core:id "program-fedramp-2025" ;
+    rdfs:label "FedRAMP High Readiness 2025" ;
+    rdfs:comment "Includes FIPS, Common Criteria, and STIG hardening." .
+
+# 4. Roadmap Item (Execution)
+ex:Roadmap-Q3-2025 a co-bus:RoadmapItem ;
+    uco-core:id "roadmap-fips-testing" ;
+    rdfs:label "FIPS Algorithm Testing" ;
+    co-bus:targetQuarter "Q3 2025" ;
+    co-bus:relatedCertification ex:Cert-FIPS-140-3 ;
+    co-bus:partOfProgram ex:Program-FedRAMP-Readiness .
+
+# 5. The People (Vendor & Internal)
+ex:Vendor-AcmeLabs a co-bus:Vendor ;
+    uco-core:id "vendor-acme-labs" ;
+    rdfs:label "Acme Security Labs, Inc." ;
+    co-bus:vendorContact "alice@acmelabs.com" .
+
+ex:PM-Bob a co-bus:Personnel ;
+    uco-core:id "pm-bob-smith" ;
+    rdfs:label "Bob Smith (Compliance PM)" .
+
+# 6. Financials (SOW & PO)
+ex:SOW-001 a co-bus:SOW ;
+    uco-core:id "sow-fips-testing-001" ;
+    rdfs:label "SOW: FIPS Algorithm Testing" ;
+    co-bus:estimatedCost 50000.00 .
+
+ex:PO-998877 a co-bus:PurchaseOrder ;
+    uco-core:id "po-998877" ;
+    rdfs:label "PO #998877" ;
+    co-bus:actualCost 50000.00 ;
+    rdfs:comment "Approved PO for Acme Labs SOW." .
+
+# 7. The Specific Activity
+ex:Activity-AlgoTesting a co-bus:Activity ;
+    uco-core:id "act-algo-test" ;
+    rdfs:label "Algorithm Testing Phase" ;
+    co-bus:managedBy ex:PM-Bob ;
+    co-bus:performedBy ex:Vendor-AcmeLabs ;
+    co-bus:fundedBy ex:SOW-001 ;
+    co-bus:effortHours 120.5 .
+

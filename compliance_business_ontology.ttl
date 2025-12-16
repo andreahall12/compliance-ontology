@@ -1,0 +1,222 @@
+@prefix co: <http://w3id.org/compliance-ontology#> .
+@prefix co-bus: <http://w3id.org/compliance-ontology/business#> .
+@prefix uco-core: <https://ontology.unifiedcyberontology.org/uco/core/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+# ----------------------------------------------------------------
+# COMPLIANCE BUSINESS ONTOLOGY
+# A module for managing the "business" of product security compliance.
+# Certifications, Roadmaps, Financials, People.
+# ----------------------------------------------------------------
+
+<http://w3id.org/compliance-ontology/business> a owl:Ontology ;
+    rdfs:label "Compliance Business Ontology" ;
+    rdfs:comment "A vocabulary for managing compliance programs, certifications, and financials." ;
+    owl:imports <http://w3id.org/compliance-ontology> ;
+    owl:versionInfo "0.1.0-alpha" .
+
+# ----------------------------------------------------------------
+# CLASSES
+# ----------------------------------------------------------------
+
+# --- Core Business Entities ---
+
+co-bus:Product a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    rdfs:label "Product" ;
+    rdfs:comment "A software or hardware product (e.g., RHEL, OpenShift)." .
+
+co-bus:Certification a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    rdfs:label "Certification" ;
+    rdfs:comment "A formal recognition of compliance (e.g., FIPS 140-3, Common Criteria)." .
+
+co-bus:ComplianceProgram a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    rdfs:label "Compliance Program" ;
+    rdfs:comment "A consolidated activity grouping multiple certification efforts (e.g., 'FedRAMP 2025 Readiness')." .
+
+# --- Execution & Roadmap ---
+
+co-bus:RoadmapItem a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    rdfs:label "Roadmap Item" ;
+    rdfs:comment "A planned certification effort for a specific quarter/timeframe." .
+
+co-bus:Activity a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    rdfs:label "Activity" ;
+    rdfs:comment "Granular tasks (Testing, Documentation, Audit)." .
+
+co-bus:Vendor a owl:Class ;
+    rdfs:subClassOf uco-core:Identity ;
+    rdfs:label "Vendor" ;
+    rdfs:comment "The 3rd party lab or consultancy." .
+
+co-bus:Personnel a owl:Class ;
+    rdfs:subClassOf uco-core:Identity ;
+    rdfs:label "Personnel" ;
+    rdfs:comment "Internal staff member (e.g., Program Manager, Engineer)." .
+
+# --- Financials ---
+
+co-bus:FinancialDocument a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    rdfs:label "Financial Document" .
+
+co-bus:SOW a owl:Class ;
+    rdfs:subClassOf co-bus:FinancialDocument ;
+    rdfs:label "Statement of Work (SOW)" ;
+    rdfs:comment "Contractual agreement for work to be performed." .
+
+co-bus:PurchaseOrder a owl:Class ;
+    rdfs:subClassOf co-bus:FinancialDocument ;
+    rdfs:label "Purchase Order (PO)" .
+
+co-bus:Invoice a owl:Class ;
+    rdfs:subClassOf co-bus:FinancialDocument ;
+    rdfs:label "Invoice" .
+
+co-bus:BudgetRequest a owl:Class ;
+    rdfs:subClassOf co-bus:FinancialDocument ;
+    rdfs:label "Budget Request" .
+
+# --- Artifacts ---
+
+co-bus:Artifact a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    rdfs:label "Business Artifact" .
+
+co-bus:BusinessCase a owl:Class ;
+    rdfs:subClassOf co-bus:Artifact ;
+    rdfs:label "Business Case" .
+
+co-bus:AuditReport a owl:Class ;
+    rdfs:subClassOf co-bus:Artifact ;
+    rdfs:label "Audit Report" .
+
+co-bus:Attestation a owl:Class ;
+    rdfs:subClassOf co-bus:Artifact ;
+    rdfs:label "Attestation" .
+
+# ----------------------------------------------------------------
+# PROPERTIES
+# ----------------------------------------------------------------
+
+# --- Product / Cert Properties ---
+
+co-bus:certifiesProduct a owl:ObjectProperty ;
+    rdfs:label "Certifies Product" ;
+    rdfs:domain co-bus:Certification ;
+    rdfs:range co-bus:Product ;
+    rdfs:comment "The product that is the subject of the certification." .
+
+co-bus:validityPeriod a owl:DatatypeProperty ;
+    rdfs:label "Validity Period" ;
+    rdfs:domain co-bus:Certification ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The period for which the certification is valid (e.g. '2025-2028')." .
+
+co-bus:achievedDate a owl:DatatypeProperty ;
+    rdfs:label "Achieved Date" ;
+    rdfs:domain co-bus:Certification ;
+    rdfs:range xsd:date .
+
+# --- Roadmap Properties ---
+
+co-bus:targetQuarter a owl:DatatypeProperty ;
+    rdfs:label "Target Quarter" ;
+    rdfs:domain co-bus:RoadmapItem ;
+    rdfs:range xsd:string ;
+    rdfs:comment "The target delivery quarter (e.g., 'Q3 2024')." .
+
+co-bus:relatedCertification a owl:ObjectProperty ;
+    rdfs:label "Related Certification" ;
+    rdfs:domain co-bus:RoadmapItem ;
+    rdfs:range co-bus:Certification ;
+    rdfs:comment "The certification being tracked on the roadmap." .
+
+co-bus:partOfProgram a owl:ObjectProperty ;
+    rdfs:label "Part of Program" ;
+    rdfs:domain co-bus:RoadmapItem ;
+    rdfs:range co-bus:ComplianceProgram ;
+    rdfs:comment "Links a roadmap item to a larger compliance program." .
+
+# --- Execution / Personnel ---
+
+co-bus:managedBy a owl:ObjectProperty ;
+    rdfs:label "Managed By" ;
+    rdfs:domain co-bus:Activity ;
+    rdfs:range co-bus:Personnel ;
+    rdfs:comment "The internal Program Manager responsible." .
+
+co-bus:performedBy a owl:ObjectProperty ;
+    rdfs:label "Performed By" ;
+    rdfs:domain co-bus:Activity ;
+    rdfs:range co-bus:Vendor ;
+    rdfs:comment "The external vendor performing the activity." .
+
+co-bus:vendorContact a owl:DatatypeProperty ;
+    rdfs:label "Vendor Contact" ;
+    rdfs:domain co-bus:Vendor ;
+    rdfs:range xsd:string .
+
+co-bus:effortHours a owl:DatatypeProperty ;
+    rdfs:label "Effort Hours" ;
+    rdfs:domain co-bus:Activity ;
+    rdfs:range xsd:decimal .
+
+# --- Financial Properties ---
+
+co-bus:estimatedCost a owl:DatatypeProperty ;
+    rdfs:label "Estimated Cost" ;
+    rdfs:domain co-bus:FinancialDocument ;
+    rdfs:range xsd:decimal .
+
+co-bus:actualCost a owl:DatatypeProperty ;
+    rdfs:label "Actual Cost" ;
+    rdfs:domain co-bus:FinancialDocument ;
+    rdfs:range xsd:decimal .
+
+co-bus:billingStatus a owl:DatatypeProperty ;
+    rdfs:label "Billing Status" ;
+    rdfs:domain co-bus:Invoice ;
+    rdfs:range xsd:string ;
+    rdfs:comment "e.g., 'PAID', 'PENDING', 'OVERDUE'." .
+
+co-bus:fundedBy a owl:ObjectProperty ;
+    rdfs:label "Funded By" ;
+    rdfs:domain co-bus:Activity ;
+    rdfs:range co-bus:FinancialDocument ;
+    rdfs:comment "Links an activity to the SOW/PO funding it." .
+
+# ----------------------------------------------------------------
+# SHACL SHAPES
+# ----------------------------------------------------------------
+
+co-bus:CertificationShape a sh:NodeShape ;
+    sh:targetClass co-bus:Certification ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "Certification must have a label." ;
+    ] ;
+    sh:property [
+        sh:path co-bus:certifiesProduct ;
+        sh:minCount 1 ;
+        sh:class co-bus:Product ;
+        sh:message "Certification must link to a Product." ;
+    ] .
+
+co-bus:FinancialDocumentShape a sh:NodeShape ;
+    sh:targetClass co-bus:FinancialDocument ;
+    sh:property [
+        sh:path co-bus:actualCost ;
+        sh:datatype xsd:decimal ;
+    ] .
+

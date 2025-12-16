@@ -7,6 +7,7 @@ This ontology serves as the "glue" layer (Gemara Layer 4: Evaluation) that conne
 2.  **What you must do** (OSCAL/NIST Controls)
 3.  **How you check it** (Gemara Policies)
 4.  **How you manage it** (Product Security & Audit Workflows)
+5.  **The Business** (Certifications, Financials, Roadmap) - *New in v0.5*
 
 ## Core Concepts
 
@@ -16,6 +17,16 @@ This ontology serves as the "glue" layer (Gemara Layer 4: Evaluation) that conne
 - **`co:satisfiesControl`**: Links to the governance control (OSCAL Control).
 - **`co:derivedFromPolicy`**: Links to the organizational policy (Gemara Policy).
 - **`co:hasVerdict`**: The result (`PASS`, `FAIL`, `ERROR`, `MANUAL`).
+
+## Business Module (`compliance_business_ontology.ttl`)
+
+A dedicated module for the operations of a compliance organization.
+
+- **Certifications**: Track goals like "FIPS 140-3" or "FedRAMP" (`co-bus:Certification`).
+- **Roadmap**: Plan activities by quarter (`co-bus:RoadmapItem`).
+- **Financials**: Link activities to money (`co-bus:SOW`, `co-bus:PurchaseOrder`, `co-bus:Invoice`).
+- **People**: Assign Program Managers and Vendors (`co-bus:Personnel`, `co-bus:Vendor`).
+- **Programs**: Group activities into larger efforts (`co-bus:ComplianceProgram`).
 
 ## Workflow & Management
 
@@ -44,27 +55,21 @@ We use `co:Control` to represent OSCAL controls. Use `co:satisfiesControl` to po
 
 All examples can be found in the [`examples/`](examples/) directory.
 
-### 1. Basic File Permission Check
-*File: `examples/example_assessment.ttl`*
-Verifies that `/etc/passwd` permissions are correct against a standard policy.
+### 1. Business Workflow (Certifications & Money)
+*File: `examples/example_business_workflow.ttl`*
+- **Scenario**: Planning FIPS 140-3 testing for "Product X".
+- **Data**: Includes an SOW ($50k), a Vendor (Acme Labs), and a Q3 2025 Roadmap Item.
 
-### 2. Network Security (Telnet Detection)
-*File: `examples/example_complex_network.ttl`*
-- **Scenario**: Detection of an active Telnet connection (port 23).
-- **Policy**: "Prohibit Insecure Protocols".
-- **Result**: `co:Finding` with verdict `FAIL`.
-
-### 3. Process Privilege Check (Root User)
-*File: `examples/example_complex_process.ttl`*
-- **Scenario**: Nginx web server running as root.
-- **Policy**: "Web Servers Must Run as Non-Privileged User".
-- **Result**: `co:Finding` with verdict `FAIL`.
-
-### 4. Exception & Audit Workflow (Waiver)
+### 2. Exception & Audit Workflow (Waiver)
 *File: `examples/example_workflow_waiver.ttl`*
 - **Scenario**: A legacy system fails a check (Telnet open), but has an active **Waiver**.
 - **Result**: Finding verdict is `FAIL`, but `reviewStatus` is `DISMISSED` due to `co:hasException`.
 - **Audit**: An `AuditReview` object links to the finding, confirming the mitigation.
+
+### 3. Technical Examples
+- **File Permissions**: `examples/example_assessment.ttl`
+- **Network Security**: `examples/example_complex_network.ttl`
+- **Process Privilege**: `examples/example_complex_process.ttl`
 
 ## Validation (SHACL)
 
