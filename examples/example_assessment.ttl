@@ -8,7 +8,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 # ----------------------------------------------------------------
-# EXAMPLE ASSESSMENT (Gemara Aligned)
+# EXAMPLE ASSESSMENT (Gemara Aligned + Authoring)
 # Scenario: Checking if a sensitive file has correct permissions.
 # ----------------------------------------------------------------
 
@@ -16,7 +16,9 @@
 ex:Guidance-NIST-800-53 a co:Guidance ;
     uco-core:id "guidance-nist-800-53-rev5" ;
     rdfs:label "NIST SP 800-53 Rev. 5" ;
-    rdfs:comment "Security and Privacy Controls for Information Systems." .
+    rdfs:comment "Security and Privacy Controls for Information Systems." ;
+    co:version "5.1.0" ;
+    co:validationStatus "PUBLISHED" .
 
 # Layer 2: Control (Threat-Informed)
 ex:Threat-PrivilegeEscalation a co:Threat ;
@@ -28,13 +30,29 @@ ex:Control-AC-6 a co:Control ;
     rdfs:label "Least Privilege" ;
     co:implementsGuidance ex:Guidance-NIST-800-53 ;
     co:mitigatesThreat ex:Threat-PrivilegeEscalation ;
-    rdfs:comment "The principle that users/processes should only have access necessary for their function." .
+    rdfs:comment "The principle that users/processes should only have access necessary for their function." ;
+    co:version "1.2" ;
+    co:validationStatus "VALIDATED" .
+
+# NEW: Scoping
+ex:Scope-PCI-CDE a co:Scope ;
+    uco-core:id "scope-pci-cde" ;
+    rdfs:label "PCI Cardholder Data Environment" .
 
 # Layer 3: Policy (Organization Specific)
 ex:Policy-UnixPerms a co:Policy ;
     uco-core:id "policy-unix-perms-v1" ;
     rdfs:label "Unix File Permission Policy" ;
-    rdfs:comment "Organization policy requiring critical files to be 644 or 600." .
+    rdfs:comment "Organization policy requiring critical files to be 644 or 600." ;
+    
+    # Authoring Metadata
+    co:version "1.0.0-draft" ;
+    co:validationStatus "DRAFT" ;
+    co:applicableToScope ex:Scope-PCI-CDE ;
+    co:authoringTool [
+        a co:SoftwareAgent ;
+        rdfs:label "Gemara MCP Server v0.2.1" 
+    ] .
 
 # Layer 4: Evaluation (The Check)
 # The Evidence (UCO)

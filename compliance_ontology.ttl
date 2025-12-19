@@ -19,7 +19,7 @@
     rdfs:label "Compliance Overlay Ontology" ;
     rdfs:comment "A standard vocabulary for describing compliance assessments, findings, and verdicts independent of the tool used." ;
     owl:imports <https://ontology.unifiedcyberontology.org/uco/core/1.3.0> ;
-    owl:versionInfo "0.5.0-gemara-aligned" .
+    owl:versionInfo "0.6.0-authoring-support" .
 
 # ----------------------------------------------------------------
 # METADATA PROPERTIES
@@ -112,9 +112,47 @@ co:Exception a owl:Class ;
     rdfs:label "Exception / Waiver" ;
     rdfs:comment "A formal record accepting the risk of a non-compliance." .
 
+# --- Authoring & Scoping (New) ---
+
+co:Scope a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    rdfs:label "Scope" ;
+    rdfs:comment "A target environment, boundary, or context (e.g., 'PCI CDE', 'Cloud Prod')." .
+
+co:SoftwareAgent a owl:Class ;
+    rdfs:subClassOf uco-core:Identity ;
+    rdfs:label "Software Agent / Tool" ;
+    rdfs:comment "An automated tool or bot (e.g., Gemara MCP Server)." .
+
 # ----------------------------------------------------------------
 # PROPERTIES
 # ----------------------------------------------------------------
+
+# --- Artifact Lifecycle (Versioning & State) ---
+
+co:validationStatus a owl:DatatypeProperty ;
+    rdfs:label "Validation Status" ;
+    rdfs:domain uco-core:UcoObject ;
+    rdfs:range xsd:string ;
+    rdfs:comment "State of the artifact: 'DRAFT', 'VALIDATED', 'PUBLISHED', 'ARCHIVED'." .
+
+co:version a owl:DatatypeProperty ;
+    rdfs:label "Version" ;
+    rdfs:domain uco-core:UcoObject ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Semantic version string (e.g., '1.0.2')." .
+
+co:authoringTool a owl:ObjectProperty ;
+    rdfs:label "Authoring Tool" ;
+    rdfs:domain uco-core:UcoObject ;
+    rdfs:range co:SoftwareAgent ;
+    rdfs:comment "The tool that generated or validated this artifact." .
+
+co:applicableToScope a owl:ObjectProperty ;
+    rdfs:label "Applicable to Scope" ;
+    rdfs:domain uco-core:UcoObject ;
+    rdfs:range co:Scope ;
+    rdfs:comment "Indicates that a policy or control applies to a specific scope." .
 
 # --- Cross-Layer Links ---
 
@@ -291,4 +329,13 @@ co:AuditReviewShape a sh:NodeShape ;
         sh:minCount 1 ;
         sh:class co:AssessmentRecord ;
         sh:message "An AuditReview must link to at least one AssessmentRecord via co:reviewsAssessment." ;
+    ] .
+
+# 6. Artifact Status Validation
+co:ArtifactStatusShape a sh:NodeShape ;
+    sh:targetClass uco-core:UcoObject ; # Applies broadly
+    sh:property [
+        sh:path co:validationStatus ;
+        sh:in ("DRAFT" "VALIDATED" "PUBLISHED" "ARCHIVED") ;
+        sh:message "Validation Status must be one of: DRAFT, VALIDATED, PUBLISHED, ARCHIVED." ;
     ] .

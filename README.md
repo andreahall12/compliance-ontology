@@ -15,14 +15,13 @@ This ontology is designed to align with the [OpenSSF Gemara Model](https://githu
 | **5** | **Enforcement** | `co:EnforcementAction` | Prevention or remediation (e.g., `co:Remediation`). |
 | **6** | **Audit** | `co:AuditReview` | Human review of compliance and conformance. |
 
-## Core Concepts
+## Authoring & Management (New)
 
-- **`co:AssessmentRecord`**: An immutable record of a compliance check.
-- **`co:Finding`**: A subclass of AssessmentRecord specifically for failures.
-- **`co:evaluates`**: Links to the technical evidence (UCO Object).
-- **`co:satisfiesControl`**: Links to the governance control (OSCAL Control).
-- **`co:derivedFromPolicy`**: Links to the organizational policy (Gemara Policy).
-- **`co:hasVerdict`**: The result (`PASS`, `FAIL`, `ERROR`, `MANUAL`).
+Support for the **creation** and **validation** lifecycle of artifacts, inspired by the [Gemara MCP Server](https://github.com/complytime/gemara-mcp-server).
+
+- **Lifecycle**: Track `co:version` and `co:validationStatus` (`DRAFT`, `VALIDATED`, `PUBLISHED`).
+- **Scoping**: Define target environments (`co:Scope`) and link policies to them (`co:applicableToScope`).
+- **Tools**: Attribute authorship to automated agents (`co:SoftwareAgent`, `co:authoringTool`).
 
 ## Business Module (`compliance_business_ontology.ttl`)
 
@@ -61,9 +60,9 @@ We use `co:Control` to represent OSCAL controls. Use `co:satisfiesControl` to po
 
 All examples can be found in the [`examples/`](examples/) directory.
 
-### 1. Gemara Aligned Assessment
+### 1. Gemara Aligned Assessment (Authoring)
 *File: `examples/example_assessment.ttl`*
-Demonstrates the full chain from **Guidance** (Layer 1) -> **Control** (Layer 2) -> **Policy** (Layer 3) -> **Evaluation** (Layer 4).
+Demonstrates the full chain from Guidance -> Control -> Policy -> Evaluation, including **versioning** and **scoping** metadata.
 
 ### 2. Business Workflow (Certifications & Money)
 *File: `examples/example_business_workflow.ttl`*
