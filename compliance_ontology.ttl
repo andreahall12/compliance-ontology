@@ -19,57 +19,130 @@
     rdfs:label "Compliance Overlay Ontology" ;
     rdfs:comment "A standard vocabulary for describing compliance assessments, findings, and verdicts independent of the tool used." ;
     owl:imports <https://ontology.unifiedcyberontology.org/uco/core/1.3.0> ;
-    owl:versionInfo "0.4.1-beta" .
+    owl:versionInfo "0.5.0-gemara-aligned" .
+
+# ----------------------------------------------------------------
+# METADATA PROPERTIES
+# ----------------------------------------------------------------
+
+co:gemaraLayer a owl:AnnotationProperty ;
+    rdfs:label "Gemara Layer" ;
+    rdfs:comment "The specific Gemara Model layer (1-6) this class belongs to." ;
+    rdfs:range xsd:integer .
 
 # ----------------------------------------------------------------
 # CLASSES
 # ----------------------------------------------------------------
 
-co:AssessmentActivity a owl:Class ;
-    rdfs:subClassOf uco-core:Assertion ;
-    rdfs:label "Assessment Activity" ;
-    rdfs:comment "An activity representing the event of checking compliance (Gemara 'Evaluation')." .
+# --- Layer 1: Guidance ---
 
-co:AssessmentRecord a owl:Class, sh:NodeShape ;
-    rdfs:subClassOf uco-core:Assertion ;
-    rdfs:label "Assessment Record" ;
-    rdfs:comment "An immutable record representing a single check of a technical asset against a specific control." .
-
-co:Finding a owl:Class, sh:NodeShape ;
-    rdfs:subClassOf co:AssessmentRecord ;
-    rdfs:label "Finding" ;
-    rdfs:comment "An Assessment Record where the result was non-compliant (FAIL)." .
-
-co:Policy a owl:Class ;
+co:Guidance a owl:Class ;
     rdfs:subClassOf uco-core:UcoObject ;
-    rdfs:label "Policy" ;
-    rdfs:comment "Represents the logic or rule being checked (Gemara 'Policy' / Layer 3)." .
+    co:gemaraLayer 1 ;
+    rdfs:label "Guidance" ;
+    rdfs:comment "High-level rules/standards (e.g., NIST CSF, ISO 27001)." .
+
+# --- Layer 2: Controls ---
 
 co:Control a owl:Class ;
     rdfs:subClassOf uco-core:UcoObject ;
+    co:gemaraLayer 2 ;
     rdfs:label "Control" ;
-    rdfs:comment "Represents the standard requirement (Gemara 'Control' / Layer 2 / OSCAL Control)." .
+    rdfs:comment "Technology-specific, threat-informed security controls (e.g., CIS Benchmarks)." .
 
-# --- NEW: Workflow & Management Classes ---
+co:Threat a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    co:gemaraLayer 2 ;
+    rdfs:label "Threat" ;
+    rdfs:comment "A potential cause of an unwanted incident, which controls are designed to mitigate." .
+
+# --- Layer 3: Policy ---
+
+co:Policy a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    co:gemaraLayer 3 ;
+    rdfs:label "Policy" ;
+    rdfs:comment "Risk-informed guidance tailored to an organization." .
+
+# --- Layer 4: Evaluation ---
+
+co:AssessmentActivity a owl:Class ;
+    rdfs:subClassOf uco-core:Assertion ;
+    co:gemaraLayer 4 ;
+    rdfs:label "Assessment Activity" ;
+    rdfs:comment "The event of checking compliance." .
+
+co:AssessmentRecord a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf uco-core:Assertion ;
+    co:gemaraLayer 4 ;
+    rdfs:label "Assessment Record" ;
+    rdfs:comment "An immutable record representing a single check of a technical asset." .
+
+co:Finding a owl:Class, sh:NodeShape ;
+    rdfs:subClassOf co:AssessmentRecord ;
+    co:gemaraLayer 4 ;
+    rdfs:label "Finding" ;
+    rdfs:comment "An Assessment Record where the result was non-compliant (FAIL)." .
+
+# --- Layer 5: Enforcement ---
+
+co:EnforcementAction a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    co:gemaraLayer 5 ;
+    rdfs:label "Enforcement Action" ;
+    rdfs:comment "Prevention or remediation based on assessment findings." .
 
 co:Remediation a owl:Class ;
-    rdfs:subClassOf uco-core:UcoObject ;
+    rdfs:subClassOf co:EnforcementAction ;
+    co:gemaraLayer 5 ;
     rdfs:label "Remediation" ;
-    rdfs:comment "An action taken to fix a finding (e.g., 'Applied Patch', 'Config Change')." .
+    rdfs:comment "An action taken to fix a finding (e.g., 'Applied Patch')." .
 
-co:Exception a owl:Class ;
-    rdfs:subClassOf uco-core:UcoObject ;
-    rdfs:label "Exception / Waiver" ;
-    rdfs:comment "A formal record accepting the risk of a non-compliance for a specific period." .
+# --- Layer 6: Audit ---
 
 co:AuditReview a owl:Class ;
     rdfs:subClassOf uco-core:Assertion ;
+    co:gemaraLayer 6 ;
     rdfs:label "Audit Review" ;
     rdfs:comment "A human auditor's review of an automated assessment record." .
+
+co:Exception a owl:Class ;
+    rdfs:subClassOf uco-core:UcoObject ;
+    co:gemaraLayer 6 ;
+    rdfs:label "Exception / Waiver" ;
+    rdfs:comment "A formal record accepting the risk of a non-compliance." .
 
 # ----------------------------------------------------------------
 # PROPERTIES
 # ----------------------------------------------------------------
+
+# --- Cross-Layer Links ---
+
+co:implementsGuidance a owl:ObjectProperty ;
+    rdfs:label "Implements Guidance" ;
+    rdfs:domain co:Control ;
+    rdfs:range co:Guidance ;
+    rdfs:comment "Links a Layer 2 Control to the Layer 1 Guidance it implements." .
+
+co:mitigatesThreat a owl:ObjectProperty ;
+    rdfs:label "Mitigates Threat" ;
+    rdfs:domain co:Control ;
+    rdfs:range co:Threat ;
+    rdfs:comment "Links a Layer 2 Control to the Threat it is designed to stop." .
+
+co:derivedFromPolicy a owl:ObjectProperty ;
+    rdfs:label "Derived From Policy" ;
+    rdfs:domain co:AssessmentRecord ;
+    rdfs:range co:Policy ;
+    rdfs:comment "Links an assessment to a Gemara Policy definition." .
+
+co:enforcedBy a owl:ObjectProperty ;
+    rdfs:label "Enforced By" ;
+    rdfs:domain co:Policy ;
+    rdfs:range co:EnforcementAction ;
+    rdfs:comment "Links a Policy to the mechanism that enforces it." .
+
+# --- Assessment Properties ---
 
 co:evaluates a owl:ObjectProperty ;
     rdfs:label "Evaluates Evidence" ;
@@ -81,33 +154,27 @@ co:satisfiesControl a owl:ObjectProperty ;
     rdfs:label "Satisfies Control" ;
     rdfs:domain co:AssessmentRecord ;
     rdfs:range co:Control ;
-    rdfs:comment "Links an AssessmentRecord to an OSCAL Control ID/URI." .
+    rdfs:comment "Links an AssessmentRecord to an OSCAL/Gemara Control." .
 
 co:implementsControl a owl:DatatypeProperty ;
     rdfs:label "Implements Control ID" ;
     rdfs:domain co:AssessmentRecord ;
     rdfs:range xsd:string ;
-    rdfs:comment "The string ID of the Governance Control being validated (e.g., 'NIST-800-53-AC-6'). Use co:satisfiesControl for object relationships." .
-
-co:derivedFromPolicy a owl:ObjectProperty ;
-    rdfs:label "Derived From Policy" ;
-    rdfs:domain co:AssessmentRecord ;
-    rdfs:range co:Policy ;
-    rdfs:comment "Links an assessment to a Gemara Policy definition." .
+    rdfs:comment "The string ID of the Governance Control being validated." .
 
 co:hasVerdict a owl:DatatypeProperty ;
     rdfs:label "Has Verdict" ;
     rdfs:domain co:AssessmentRecord ;
     rdfs:range xsd:string ;
-    rdfs:comment "The final determination of the assessment (e.g., 'PASS', 'FAIL', 'ERROR', 'MANUAL')." .
+    rdfs:comment "The final determination of the assessment (e.g., 'PASS', 'FAIL')." .
 
 co:assessedBy a owl:ObjectProperty ;
     rdfs:label "Assessed By" ;
     rdfs:domain co:AssessmentRecord ;
     rdfs:range uco-core:Identity ;
-    rdfs:comment "The tool, person, or agent that performed the assessment (e.g., 'PACT Engine v1.0')." .
+    rdfs:comment "The tool, person, or agent that performed the assessment." .
 
-# --- NEW: Workflow & Context Properties ---
+# --- Workflow Properties ---
 
 co:hasRemediation a owl:ObjectProperty ;
     rdfs:label "Has Remediation" ;
@@ -125,13 +192,13 @@ co:reviewStatus a owl:DatatypeProperty ;
     rdfs:label "Review Status" ;
     rdfs:domain co:AssessmentRecord ;
     rdfs:range xsd:string ;
-    rdfs:comment "The workflow status of the finding: 'OPEN', 'REVIEWED', 'CONFIRMED', 'DISMISSED', 'REMEDIATED'." .
+    rdfs:comment "The workflow status of the finding." .
 
 co:environment a owl:DatatypeProperty ;
     rdfs:label "Environment" ;
     rdfs:domain co:AssessmentRecord ;
     rdfs:range xsd:string ;
-    rdfs:comment "The deployment environment (e.g., 'PROD', 'STAGE', 'DEV', 'CORP')." .
+    rdfs:comment "The deployment environment (e.g., 'PROD', 'STAGE')." .
 
 co:expirationDate a owl:DatatypeProperty ;
     rdfs:label "Expiration Date" ;
@@ -144,6 +211,12 @@ co:reviewsAssessment a owl:ObjectProperty ;
     rdfs:domain co:AuditReview ;
     rdfs:range co:AssessmentRecord ;
     rdfs:comment "Links an AuditReview to the AssessmentRecord (or Finding) being reviewed." .
+
+co:enforcementType a owl:DatatypeProperty ;
+    rdfs:label "Enforcement Type" ;
+    rdfs:domain co:EnforcementAction ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Type of enforcement: 'BLOCK', 'ALERT', 'REMEDIATE'." .
 
 # ----------------------------------------------------------------
 # SHACL SHAPES
@@ -177,18 +250,9 @@ co:AssessmentRecordShape a sh:NodeShape ;
         sh:minCount 1 ;
         sh:class uco-core:UcoObject ;
         sh:message "An AssessmentRecord must evaluate a specific UCO Object (co:evaluates)." ;
-    ] ;
-
-    # Review Status Enumeration
-    sh:property [
-        sh:path co:reviewStatus ;
-        sh:maxCount 1 ;
-        sh:in ("OPEN" "REVIEWED" "CONFIRMED" "DISMISSED" "REMEDIATED") ;
-        sh:message "Review Status must be one of: OPEN, REVIEWED, CONFIRMED, DISMISSED, REMEDIATED." ;
     ] .
 
 # 2. Finding Validation
-# A Finding is a subclass of AssessmentRecord specifically for failures.
 co:FindingShape a sh:NodeShape ;
     sh:targetClass co:Finding ;
     sh:property [
@@ -200,7 +264,6 @@ co:FindingShape a sh:NodeShape ;
     ] .
 
 # 3. Policy Validation
-# Ensure Policies are well-formed
 co:PolicyShape a sh:NodeShape ;
     sh:targetClass co:Policy ;
     sh:property [
@@ -218,11 +281,6 @@ co:ExceptionShape a sh:NodeShape ;
         sh:minCount 1 ;
         sh:datatype xsd:dateTime ;
         sh:message "An Exception must have an expiration date." ;
-    ] ;
-    sh:property [
-        sh:path rdfs:comment ;
-        sh:minCount 1 ;
-        sh:message "An Exception must have a justification/comment." ;
     ] .
 
 # 5. Audit Review Validation

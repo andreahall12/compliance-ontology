@@ -2,12 +2,18 @@
 
 A semantic standard for linking Technical Evidence (UCO), Governance Policy (OSCAL), and Process Models (Gemara).
 
-This ontology serves as the "glue" layer (Gemara Layer 4: Evaluation) that connects:
-1.  **What you have** (UCO Evidence like files, processes)
-2.  **What you must do** (OSCAL/NIST Controls)
-3.  **How you check it** (Gemara Policies)
-4.  **How you manage it** (Product Security & Audit Workflows)
-5.  **The Business** (Certifications, Financials, Roadmap) - *New in v0.5*
+## The Gemara 6-Layer Model
+
+This ontology is designed to align with the [OpenSSF Gemara Model](https://github.com/ossf/gemara), providing a semantic representation for each of its six layers.
+
+| Layer | Name | Ontology Class | Description |
+| :--- | :--- | :--- | :--- |
+| **1** | **Guidance** | `co:Guidance` | High-level standards (NIST CSF, ISO 27001). |
+| **2** | **Controls** | `co:Control` | Technology-specific, threat-informed controls (linked via `co:mitigatesThreat`). |
+| **3** | **Policy** | `co:Policy` | Organization-specific risk rules. |
+| **4** | **Evaluation** | `co:AssessmentRecord` | The inspection of code/configs (`co:evaluates` UCO Evidence). |
+| **5** | **Enforcement** | `co:EnforcementAction` | Prevention or remediation (e.g., `co:Remediation`). |
+| **6** | **Audit** | `co:AuditReview` | Human review of compliance and conformance. |
 
 ## Core Concepts
 
@@ -55,21 +61,20 @@ We use `co:Control` to represent OSCAL controls. Use `co:satisfiesControl` to po
 
 All examples can be found in the [`examples/`](examples/) directory.
 
-### 1. Business Workflow (Certifications & Money)
+### 1. Gemara Aligned Assessment
+*File: `examples/example_assessment.ttl`*
+Demonstrates the full chain from **Guidance** (Layer 1) -> **Control** (Layer 2) -> **Policy** (Layer 3) -> **Evaluation** (Layer 4).
+
+### 2. Business Workflow (Certifications & Money)
 *File: `examples/example_business_workflow.ttl`*
 - **Scenario**: Planning FIPS 140-3 testing for "Product X".
 - **Data**: Includes an SOW ($50k), a Vendor (Acme Labs), and a Q3 2025 Roadmap Item.
 
-### 2. Exception & Audit Workflow (Waiver)
+### 3. Exception & Audit Workflow (Waiver)
 *File: `examples/example_workflow_waiver.ttl`*
 - **Scenario**: A legacy system fails a check (Telnet open), but has an active **Waiver**.
 - **Result**: Finding verdict is `FAIL`, but `reviewStatus` is `DISMISSED` due to `co:hasException`.
 - **Audit**: An `AuditReview` object links to the finding, confirming the mitigation.
-
-### 3. Technical Examples
-- **File Permissions**: `examples/example_assessment.ttl`
-- **Network Security**: `examples/example_complex_network.ttl`
-- **Process Privilege**: `examples/example_complex_process.ttl`
 
 ## Validation (SHACL)
 
