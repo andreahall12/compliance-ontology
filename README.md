@@ -15,7 +15,16 @@ This ontology is designed to align with the [OpenSSF Gemara Model](https://githu
 | **5** | **Enforcement** | `co:EnforcementAction` | Prevention or remediation (e.g., `co:Remediation`). |
 | **6** | **Audit** | `co:AuditReview` | Human review of compliance and conformance. |
 
-## Authoring & Management (New)
+## Operational Features (New)
+
+Support for advanced compliance operations, including **Drift Detection**, **Incident Management**, and **AI Attribution**. These features are designed for consumption by compliance engines (such as [PACT](https://github.com/andreahall12/PACT-compliance-engine)).
+
+- **Drift Detection**: Track state changes over time with `co:driftDetected` and `co:previousAssessment`.
+- **Impact Analysis**: Link findings to affected systems (`co:affectedSystem`) for blast radius calculation.
+- **Incidents**: Escalate findings into `co:Incident` objects with severity and status tracking.
+- **AI Attribution**: Explicitly credit AI models (`co:modelName`, `co:modelVersion`) for automated decisions.
+
+## Authoring & Management
 
 Support for the **creation** and **validation** lifecycle of artifacts, inspired by the [Gemara MCP Server](https://github.com/complytime/gemara-mcp-server).
 
@@ -33,36 +42,14 @@ A dedicated module for the operations of a compliance organization.
 - **People**: Assign Program Managers and Vendors (`co-bus:Personnel`, `co-bus:Vendor`).
 - **Programs**: Group activities into larger efforts (`co-bus:ComplianceProgram`).
 
-## Workflow & Management
-
-Designed for Product Security teams and Auditors to manage the lifecycle of findings.
-
-- **`co:Exception`**: Represents a risk acceptance or waiver (e.g., "Legacy Telnet allowed until 2025").
-- **`co:Remediation`**: Represents the fix action taken (e.g., "Patch applied").
-- **`co:AuditReview`**: Represents a human auditor's verification of a finding.
-- **`co:reviewStatus`**: Status tracking (`OPEN`, `REVIEWED`, `CONFIRMED`, `DISMISSED`, `REMEDIATED`).
-- **`co:environment`**: Deployment context (`PROD`, `STAGE`, `DEV`).
-
-## Integration Architecture
-
-### 1. Unified Cyber Ontology (UCO)
-We import `uco-core` and `uco-observable` to describe the technical assets being assessed (Files, Processes, Network Connections).
-
-### 2. Gemara (GRC Process)
-We align with the **Gemara Layer 4 (Evaluation)**. 
-- `co:AssessmentActivity` represents the execution event.
-- `co:Policy` represents the logic from Gemara Layer 3.
-
-### 3. OSCAL (Governance)
-We use `co:Control` to represent OSCAL controls. Use `co:satisfiesControl` to point to the specific Control URI (e.g., a NIST 800-53 control definition).
-
 ## Usage Examples
 
 All examples can be found in the [`examples/`](examples/) directory.
 
-### 1. Gemara Aligned Assessment (Authoring)
+### 1. Gemara Aligned Assessment (Advanced)
 *File: `examples/example_assessment.ttl`*
-Demonstrates the full chain from Guidance -> Control -> Policy -> Evaluation, including **versioning** and **scoping** metadata.
+Demonstrates the full chain from Guidance -> Control -> Policy -> Evaluation.
+**New:** Includes **Drift Detection** (linking to a previous record), **AI Attribution**, and **Impact Analysis**.
 
 ### 2. Business Workflow (Certifications & Money)
 *File: `examples/example_business_workflow.ttl`*

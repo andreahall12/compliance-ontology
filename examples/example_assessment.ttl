@@ -8,67 +8,70 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 # ----------------------------------------------------------------
-# EXAMPLE ASSESSMENT (Gemara Aligned + Authoring)
-# Scenario: Checking if a sensitive file has correct permissions.
+# EXAMPLE ASSESSMENT (Gemara Aligned + PACT Features)
+# Scenario: A file that *was* compliant is now non-compliant (Drift).
 # ----------------------------------------------------------------
 
 # Layer 1: Guidance
 ex:Guidance-NIST-800-53 a co:Guidance ;
     uco-core:id "guidance-nist-800-53-rev5" ;
     rdfs:label "NIST SP 800-53 Rev. 5" ;
-    rdfs:comment "Security and Privacy Controls for Information Systems." ;
     co:version "5.1.0" ;
     co:validationStatus "PUBLISHED" .
 
-# Layer 2: Control (Threat-Informed)
-ex:Threat-PrivilegeEscalation a co:Threat ;
-    uco-core:id "threat-priv-escalation" ;
-    rdfs:label "Privilege Escalation via Insecure File Permissions" .
-
+# Layer 2: Control
 ex:Control-AC-6 a co:Control ;
     uco-core:id "nist-800-53-ac-6" ;
     rdfs:label "Least Privilege" ;
     co:implementsGuidance ex:Guidance-NIST-800-53 ;
-    co:mitigatesThreat ex:Threat-PrivilegeEscalation ;
-    rdfs:comment "The principle that users/processes should only have access necessary for their function." ;
     co:version "1.2" ;
     co:validationStatus "VALIDATED" .
 
-# NEW: Scoping
-ex:Scope-PCI-CDE a co:Scope ;
-    uco-core:id "scope-pci-cde" ;
-    rdfs:label "PCI Cardholder Data Environment" .
-
-# Layer 3: Policy (Organization Specific)
+# Layer 3: Policy
 ex:Policy-UnixPerms a co:Policy ;
     uco-core:id "policy-unix-perms-v1" ;
     rdfs:label "Unix File Permission Policy" ;
-    rdfs:comment "Organization policy requiring critical files to be 644 or 600." ;
-    
-    # Authoring Metadata
-    co:version "1.0.0-draft" ;
-    co:validationStatus "DRAFT" ;
-    co:applicableToScope ex:Scope-PCI-CDE ;
+    co:version "1.0.0" ;
+    co:validationStatus "PUBLISHED" ;
+    # AI Attribution (New)
     co:authoringTool [
         a co:SoftwareAgent ;
-        rdfs:label "Gemara MCP Server v0.2.1" 
+        rdfs:label "Gemara Policy Generator" ;
+        co:modelName "granite3.3:8b" ;
+        co:modelVersion "v1.0"
     ] .
 
-# Layer 4: Evaluation (The Check)
-# The Evidence (UCO)
+# Layer 4: Evaluation - PREVIOUS RECORD (PASS)
+ex:Assessment-History-001 a co:AssessmentRecord ;
+    co:evaluates ex:Evidence-File-001 ;         
+    co:satisfiesControl ex:Control-AC-6 ;       
+    co:hasVerdict "PASS" ;
+    rdfs:comment "Historical record: Permissions were correct." .
+
+# Layer 4: Evaluation - CURRENT RECORD (FAIL + DRIFT)
+ex:Assessment-002 a co:Finding ;
+    co:evaluates ex:Evidence-File-001 ;         
+    co:satisfiesControl ex:Control-AC-6 ;       
+    co:derivedFromPolicy ex:Policy-UnixPerms ;  
+    co:hasVerdict "FAIL" ;                      
+    
+    # Drift Detection (New)
+    co:driftDetected true ;
+    co:previousAssessment ex:Assessment-History-001 ;
+    
+    # Impact Analysis (New)
+    co:affectedSystem [
+        a uco-core:UcoObject ;
+        rdfs:label "Production Payment Gateway"
+    ] ;
+
+    co:assessedBy [
+        a co:SoftwareAgent ;
+        rdfs:label "PACT Engine v2.1" 
+    ] .
+
+# Evidence
 ex:Evidence-File-001 a uco-obs:File ;
     uco-core:id "file-uuid-1234" ;
     uco-obs:fileName "passwd" ;
     uco-obs:filePath "/etc/passwd" .
-
-# The Assessment Record
-ex:Assessment-001 a co:AssessmentRecord ;
-    co:evaluates ex:Evidence-File-001 ;         
-    co:satisfiesControl ex:Control-AC-6 ;       
-    co:derivedFromPolicy ex:Policy-UnixPerms ;  
-    co:hasVerdict "PASS" ;                      
-    co:implementsControl "NIST-800-53-AC-6" ;   
-    co:assessedBy [
-        a uco-core:Identity ;
-        rdfs:label "Automated Compliance Tool v2.0" 
-    ] .

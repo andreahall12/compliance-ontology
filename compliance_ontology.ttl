@@ -19,7 +19,7 @@
     rdfs:label "Compliance Overlay Ontology" ;
     rdfs:comment "A standard vocabulary for describing compliance assessments, findings, and verdicts independent of the tool used." ;
     owl:imports <https://ontology.unifiedcyberontology.org/uco/core/1.3.0> ;
-    owl:versionInfo "0.6.0-authoring-support" .
+    owl:versionInfo "0.7.0-pact-aligned" .
 
 # ----------------------------------------------------------------
 # METADATA PROPERTIES
@@ -112,6 +112,12 @@ co:Exception a owl:Class ;
     rdfs:label "Exception / Waiver" ;
     rdfs:comment "A formal record accepting the risk of a non-compliance." .
 
+co:Incident a owl:Class ;
+    rdfs:subClassOf uco-core:ContextualCompilation ;
+    co:gemaraLayer 6 ;
+    rdfs:label "Compliance Incident" ;
+    rdfs:comment "An escalated security event or aggregate of findings requiring formal response." .
+
 # --- Authoring & Scoping (New) ---
 
 co:Scope a owl:Class ;
@@ -122,7 +128,7 @@ co:Scope a owl:Class ;
 co:SoftwareAgent a owl:Class ;
     rdfs:subClassOf uco-core:Identity ;
     rdfs:label "Software Agent / Tool" ;
-    rdfs:comment "An automated tool or bot (e.g., Gemara MCP Server)." .
+    rdfs:comment "An automated tool or bot (e.g., Gemara MCP Server, PACT Engine)." .
 
 # ----------------------------------------------------------------
 # PROPERTIES
@@ -153,6 +159,19 @@ co:applicableToScope a owl:ObjectProperty ;
     rdfs:domain uco-core:UcoObject ;
     rdfs:range co:Scope ;
     rdfs:comment "Indicates that a policy or control applies to a specific scope." .
+
+# --- AI Attribution ---
+
+co:modelName a owl:DatatypeProperty ;
+    rdfs:label "Model Name" ;
+    rdfs:domain co:SoftwareAgent ;
+    rdfs:range xsd:string ;
+    rdfs:comment "Name of the AI model used (e.g. 'granite3.3:8b')." .
+
+co:modelVersion a owl:DatatypeProperty ;
+    rdfs:label "Model Version" ;
+    rdfs:domain co:SoftwareAgent ;
+    rdfs:range xsd:string .
 
 # --- Cross-Layer Links ---
 
@@ -212,6 +231,18 @@ co:assessedBy a owl:ObjectProperty ;
     rdfs:range uco-core:Identity ;
     rdfs:comment "The tool, person, or agent that performed the assessment." .
 
+co:driftDetected a owl:DatatypeProperty ;
+    rdfs:label "Drift Detected" ;
+    rdfs:domain co:AssessmentRecord ;
+    rdfs:range xsd:boolean ;
+    rdfs:comment "True if the state has changed from the previous assessment (e.g. Pass -> Fail)." .
+
+co:previousAssessment a owl:ObjectProperty ;
+    rdfs:label "Previous Assessment" ;
+    rdfs:domain co:AssessmentRecord ;
+    rdfs:range co:AssessmentRecord ;
+    rdfs:comment "Links to the historical record immediately preceding this one." .
+
 # --- Workflow Properties ---
 
 co:hasRemediation a owl:ObjectProperty ;
@@ -255,6 +286,32 @@ co:enforcementType a owl:DatatypeProperty ;
     rdfs:domain co:EnforcementAction ;
     rdfs:range xsd:string ;
     rdfs:comment "Type of enforcement: 'BLOCK', 'ALERT', 'REMEDIATE'." .
+
+# --- Incident Properties ---
+
+co:triggeredBy a owl:ObjectProperty ;
+    rdfs:label "Triggered By" ;
+    rdfs:domain co:Incident ;
+    rdfs:range co:Finding ;
+    rdfs:comment "The specific finding(s) that caused this incident." .
+
+co:severity a owl:DatatypeProperty ;
+    rdfs:label "Severity" ;
+    rdfs:domain co:Incident ;
+    rdfs:range xsd:string ;
+    rdfs:comment "e.g., 'HIGH', 'MEDIUM', 'LOW', 'CRITICAL'." .
+
+co:incidentStatus a owl:DatatypeProperty ;
+    rdfs:label "Incident Status" ;
+    rdfs:domain co:Incident ;
+    rdfs:range xsd:string ;
+    rdfs:comment "e.g., 'OPEN', 'INVESTIGATING', 'CLOSED'." .
+
+co:affectedSystem a owl:ObjectProperty ;
+    rdfs:label "Affected System" ;
+    rdfs:domain co:Finding ;
+    rdfs:range uco-core:UcoObject ;
+    rdfs:comment "Links a finding to the impacted system or asset (supporting blast radius analysis)." .
 
 # ----------------------------------------------------------------
 # SHACL SHAPES
