@@ -220,3 +220,4 @@ co-bus:FinancialDocumentShape a sh:NodeShape ;
         sh:datatype xsd:decimal ;
     ] .
 
+
